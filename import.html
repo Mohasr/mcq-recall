@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f4ee">
+  <meta name="description" content="Turn your own answer-table images or PDF pages into editable MCQ Recall sections.">
+  <title>Import pages · MCQ Recall</title>
+
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var saved = localStorage.getItem("mcq-recall.theme");
+        if (saved === "light" || saved === "dark") {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          theme = "dark";
+        }
+      } catch (_) { /* use light */ }
+      document.documentElement.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0c1411" : "#f5f4ee");
+    })();
+  </script>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/import.css">
+</head>
+<body class="import-page-body">
+  <a class="skip-link" href="#import-main">Skip to the importer</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="6" width="32" height="28" rx="9" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M11.5 20.5l5.3 5.2L29 13.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">MCQ Recall</span>
+          <span class="brand-tagline">Build your own answer banks</span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="back-link" href="index.html" aria-label="Back to study">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m14.5 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Study</span>
+        </a>
+        <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2.5v2M12 19.5v2M4.7 4.7l1.4 1.4M17.9 17.9l1.4 1.4M2.5 12h2M19.5 12h2M4.7 19.3l1.4-1.4M17.9 6.1l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.4 14.1A8.4 8.4 0 0 1 9.9 3.6 8.5 8.5 0 1 0 20.4 14.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="import-page" id="import-main">
+    <section class="import-hero">
+      <div class="import-hero-copy">
+        <p class="eyebrow">Your own answer banks</p>
+        <h1>Import pages</h1>
+        <p>Add photos of answer tables or a PDF. The local reader extracts the sections and answers, then you review and correct everything before it joins your library.</p>
+      </div>
+      <div class="import-trust">
+        <span class="import-trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.7 4.1-1.3 7-5.3 7-9.7V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span><strong>Private by design</strong><small>OCR runs on this device. Pages are never uploaded.</small></span>
+      </div>
+    </section>
+
+    <section class="server-gate" id="server-gate" hidden>
+      <div class="server-gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/>
+          <rect x="3" y="14" width="18" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M7 7.5h.01M7 17.5h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="server-gate-copy">
+        <p class="eyebrow">One extra step</p>
+        <h2>The page reader needs the local launcher</h2>
+        <p>Browsers block the OCR engine when a page is opened directly as a file. Start the app with the included launcher instead. It runs a tiny web server on your computer only; your pages and answers never leave this device.</p>
+        <ol>
+          <li>Close this tab.</li>
+          <li>Double-click <code>Start MCQ Recall.bat</code> in the app folder.</li>
+          <li>In the study app that opens, choose <strong>Import pages</strong> again.</li>
+        </ol>
+        <p class="server-gate-note">Keep the minimized “MCQ Recall local server” window open while using the app. Use the launcher for studying too, so imported sections and progress stay together in the same local library. The launcher needs Python 3 and will show instructions if it is missing.</p>
+      </div>
+    </section>
+
+    <div class="import-workspace" id="import-workspace" hidden>
+      <div class="import-notice" id="storage-notice" hidden role="note">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.5 21 20H3L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M12 9v4.5M12 17v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>This browser is blocking local storage. You can review extracted text, but imported sections cannot be saved here.</span>
+      </div>
+      <div class="import-grid">
+        <section class="panel import-panel" aria-labelledby="add-pages-title">
+          <div class="panel-heading">
+            <span class="step-badge" aria-hidden="true">1</span>
+            <div>
+              <h2 id="add-pages-title">Add pages</h2>
+              <p>Clear photos or a scanned PDF work best. You can add several pages at once.</p>
+            </div>
+          </div>
+
+          <div class="dropzone" id="dropzone">
+            <input class="sr-only" id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,application/pdf" aria-label="Choose answer page images or a PDF" multiple>
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 15.5V3.5m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 13.5v4A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <p class="dropzone-title">Drop images or a PDF here</p>
+            <p class="dropzone-hint">PNG, JPG, WEBP, GIF, BMP or PDF · up to 20 pages at a time</p>
+            <button class="btn btn-secondary" id="choose-files" type="button">Choose files</button>
+            <p class="local-only">OCR runs locally. Nothing is sent to a server.</p>
+          </div>
+
+          <div class="file-list" id="file-list" aria-live="polite" hidden></div>
+
+          <div class="upload-actions">
+            <button class="btn btn-primary" id="read-pages" type="button" disabled>Read answers</button>
+            <button class="btn btn-ghost" id="clear-files" type="button" disabled>Clear files</button>
+          </div>
+
+          <div class="ocr-progress" id="ocr-progress" hidden>
+            <div class="progress-top">
+              <span class="progress-status" id="ocr-status">Preparing reader…</span>
+              <span class="progress-percent" id="ocr-percent"></span>
+            </div>
+            <div class="progress-track" id="ocr-track" role="progressbar" aria-label="OCR progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="ocr-bar"></span>
+            </div>
+            <p class="progress-sub" id="ocr-sub"></p>
+          </div>
+
+          <p class="reader-note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.5 21 20H3L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M12 9v4.5M12 17v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            OCR is good at clear tables, but it can misread small text. The review step is required.
+          </p>
+        </section>
+
+        <section class="panel import-panel review-panel" aria-labelledby="review-title">
+          <div class="panel-heading">
+            <span class="step-badge" aria-hidden="true">2</span>
+            <div>
+              <h2 id="review-title">Review &amp; save</h2>
+              <p>Fix a name, number, or letter. Only what you save becomes part of your library.</p>
+            </div>
+          </div>
+
+          <div class="review-empty" id="review-empty">
+            <div class="review-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 4.5h10l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V5.5A1.5 1.5 0 0 1 5.5 4h.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M15 4.5V9h4M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p><strong>Your sections will appear here.</strong></p>
+            <p>Read pages on the left, or write the answers yourself in a simple text format.</p>
+            <button class="text-btn" id="start-text" type="button">Start with text instead</button>
+          </div>
+
+          <div class="review-editor" id="review-editor" hidden>
+            <div class="editor-toolbar">
+              <label for="review-text">Extracted answers</label>
+              <button class="text-btn" id="clear-review" type="button">Clear</button>
+            </div>
+            <textarea id="review-text" class="review-textarea" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="# Section name&#10;1-c  2-c  3-c" aria-describedby="review-help"></textarea>
+            <p class="editor-help" id="review-help">A line starting with <code>#</code> begins a new section. Answers can be written as <code>1-c</code>, <code>2 C</code>, or <code>Q3: B</code>.</p>
+
+            <div class="parse-summary" id="parse-summary" aria-live="polite"></div>
+            <details class="raw-details" id="raw-wrap" hidden>
+              <summary>Original OCR text</summary>
+              <pre id="raw-ocr"></pre>
+            </details>
+
+            <div class="source-pages-wrap" id="source-pages-wrap" hidden>
+              <h3>Pages read</h3>
+              <div class="source-pages" id="source-pages"></div>
+            </div>
+
+            <div class="section-preview" id="section-preview"></div>
+
+            <div class="save-bar">
+              <div class="save-bar-copy">
+                <p class="save-note" id="save-note">Review the detected sections above.</p>
+                <label class="warning-confirm" id="warning-confirm-wrap" hidden>
+                  <input type="checkbox" id="warning-confirm">
+                  <span>I checked the numbering warnings above.</span>
+                </label>
+              </div>
+              <button class="btn btn-primary" id="save-sections" type="button" disabled>Add to my library</button>
+            </div>
+
+            <div class="save-success" id="save-success" hidden>
+              <span class="save-success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="m4.5 12.5 5 5 10-11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div>
+                <strong id="save-success-title">Saved to your library</strong>
+                <p>You can start studying now, or import another set of pages.</p>
+                <div class="save-success-actions">
+                  <button class="btn btn-primary btn-small" id="study-now" type="button">Study now</button>
+                  <button class="btn btn-secondary btn-small" id="import-more" type="button">Import more</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel library-panel" aria-labelledby="library-title">
+        <div class="library-heading">
+          <div class="panel-heading">
+            <span class="step-badge" aria-hidden="true">3</span>
+            <div>
+              <h2 id="library-title">Your imported sections</h2>
+              <p>These live only in this browser. Export a backup if you want to keep a copy.</p>
+            </div>
+          </div>
+          <div class="library-actions">
+            <button class="btn btn-ghost btn-small" id="restore-backup" type="button">Restore backup</button>
+            <button class="btn btn-ghost btn-small" id="export-backup" type="button" disabled>Export backup</button>
+            <input class="sr-only" id="restore-input" type="file" accept="application/json,.json" aria-label="Choose a backup JSON file">
+          </div>
+        </div>
+        <div class="library-empty" id="library-empty">
+          <div class="library-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3.5 14.2 9l5.8 1.5-5.8 1.5L12 17.5 9.8 12 4 10.5 9.8 9 12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p><strong>No imported pages yet.</strong></p>
+          <p>Read a page to add your first section.</p>
+        </div>
+        <div class="library-list" id="library-list"></div>
+      </section>
+
+      <section class="import-help">
+        <details>
+          <summary>How the page reader works</summary>
+          <div class="import-help-body">
+            <p>The reader uses a bundled OCR engine. It looks for section headings and answer cells such as <code>1-c</code> or <code>2 C</code>. Use the review editor to fix anything it missed.</p>
+            <p>If automatic section detection misses a heading, add a line like this at the right place:</p>
+            <pre># Pectoral Region
+1-c  2-c  3-c  4-d</pre>
+            <p>Use <strong>Restore backup</strong> to move imported sections between browsers or recover them from an export. Imported sections are not written into <code>data/answers.js</code>.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="dialog dialog-reset" id="delete-dialog" aria-labelledby="delete-title">
+    <div class="dialog-icon danger" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12h9.2l.9-12M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2 id="delete-title">Remove this imported section?</h2>
+    <p class="dialog-intro">This removes <strong id="delete-section-name">this section</strong> and its answers from your imported library. Your other sections stay untouched.</p>
+    <div class="dialog-actions">
+      <button class="dialog-btn ghost" type="button" data-close-delete>Keep it</button>
+      <button class="dialog-btn danger" id="confirm-delete" type="button">Remove section</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog image-dialog" id="image-dialog" aria-labelledby="image-dialog-title">
+    <div class="image-dialog-head">
+      <h2 id="image-dialog-title">Page preview</h2>
+      <button class="dialog-close" type="button" data-close-image aria-label="Close page preview">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="image-dialog-body">
+      <img id="image-dialog-img" alt="Uploaded page preview">
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-message"></span>
+  </div>
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+  <script src="data/answers.js"></script>
+  <script src="js/custom-banks.js"></script>
+  <script src="js/import-parser.js"></script>
+  <script src="js/importer.js"></script>
+</body>
+</html>

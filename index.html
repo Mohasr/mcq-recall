@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f4ee">
+  <meta name="description" content="A calm, offline active-recall trainer for medical MCQ answer banks.">
+  <title>MCQ Recall · Answer Trainer</title>
+
+  <!-- Apply the saved/system theme before paint to avoid a flash. -->
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        var saved = localStorage.getItem("mcq-recall.theme");
+        if (saved === "light" || saved === "dark") {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          theme = "dark";
+        }
+      } catch (_) { /* localStorage may be unavailable; use the light theme. */ }
+      document.documentElement.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0c1411" : "#f5f4ee");
+    })();
+  </script>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#study-card">Skip to the study card</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="6" width="32" height="28" rx="9" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M11.5 20.5l5.3 5.2L29 13.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">MCQ Recall</span>
+          <span class="brand-tagline">MCQ answer trainer</span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="save-chip" id="save-chip" title="Your progress is saved in this browser">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="save-label">Saved locally</span>
+        </span>
+
+        <a class="import-link" href="import.html" aria-label="Import pages" title="Import your own pages">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 15.5V3.5m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 13.5v4A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>Import pages</span>
+        </a>
+
+        <button class="icon-btn" id="shortcuts-btn" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="6" width="19" height="12" rx="3" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 13.5h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M12 2.5v2M12 19.5v2M4.7 4.7l1.4 1.4M17.9 17.9l1.4 1.4M2.5 12h2M19.5 12h2M4.7 19.3l1.4-1.4M17.9 6.1l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.4 14.1A8.4 8.4 0 0 1 9.9 3.6 8.5 8.5 0 1 0 20.4 14.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="sidebar" aria-label="Study sections">
+      <div class="sidebar-heading">
+        <p class="eyebrow">Answer banks</p>
+        <h2>Study sections</h2>
+        <p class="sidebar-sub">Choose a section. Progress is kept separately for each one.</p>
+      </div>
+
+      <nav id="section-list" class="section-list" aria-label="Choose a section"></nav>
+
+      <a class="sidebar-import" href="import.html">
+        <span class="sidebar-import-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 15.5V3.5m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 13.5v4A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="sidebar-import-copy">
+          <strong>Add your own pages</strong>
+          <small>Read images or a PDF</small>
+        </span>
+        <svg class="sidebar-import-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+
+      <div class="sidebar-note">
+        <span class="sidebar-note-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.5 13.6 9l5.5 1.6-5.5 1.6L12 17.7l-1.6-5.5L4.9 10.6 10.4 9 12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M18.5 16.5l.6 2.1 2.1.6-2.1.6-.6 2.1-.6-2.1-2.1-.6 2.1-.6.6-2.1Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <p><strong>One card at a time.</strong> Answer in your head, then reveal. That small pause is where the learning happens.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="mobile-section">
+        <label class="mobile-label" for="section-select">Study section</label>
+        <div class="select-wrap">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Z" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <select id="section-select"></select>
+          <svg class="select-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <section class="study-heading" aria-labelledby="section-title">
+        <div class="heading-copy">
+          <p class="eyebrow">Now studying</p>
+          <h1 id="section-title">Pectoral Region</h1>
+        </div>
+
+        <div class="mode-wrap">
+          <span class="mode-label" id="mode-label">Mode</span>
+          <div class="mode-switch" role="group" aria-labelledby="mode-label">
+            <button class="mode-btn is-active" type="button" data-mode="normal" aria-pressed="true">
+              Normal <span class="mode-count" id="normal-count">16</span>
+            </button>
+            <button class="mode-btn" type="button" data-mode="mistakes" aria-pressed="false">
+              Mistakes <span class="mode-count" id="mistakes-count">0</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="data-warning" id="data-warning" role="note" hidden>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.5 21 20H3L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M12 9v5M12 17.2v.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span id="data-warning-text"></span>
+      </div>
+
+      <section class="stats-panel" aria-label="Progress for this section">
+        <div class="stat">
+          <div class="stat-label-row">
+            <span class="stat-label">Reviewed</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M2.8 12s3.3-6.2 9.2-6.2S21.2 12 21.2 12s-3.3 6.2-9.2 6.2S2.8 12 2.8 12Z" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="stat-value"><strong id="stat-reviewed">0</strong><span class="stat-total" id="stat-total">/ 16</span></div>
+          <div class="meter" id="reviewed-meter-wrap" role="progressbar" aria-label="Questions reviewed" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0">
+            <span id="reviewed-meter"></span>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label-row">
+            <span class="stat-label"><span class="stat-dot known-dot" aria-hidden="true"></span>I knew it</span>
+          </div>
+          <div class="stat-value"><strong id="stat-known">0</strong></div>
+          <div class="stat-foot" id="known-foot">answers known</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label-row">
+            <span class="stat-label"><span class="stat-dot missed-dot" aria-hidden="true"></span>I didn't know</span>
+          </div>
+          <div class="stat-value"><strong id="stat-missed">0</strong></div>
+          <div class="stat-foot" id="missed-foot">to review</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label-row">
+            <span class="stat-label">Mastery</span>
+          </div>
+          <div class="stat-value"><strong id="stat-mastery">0</strong><span class="stat-total">%</span></div>
+          <div class="meter accent-meter" role="progressbar" aria-label="Section mastery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mastery-meter-wrap">
+            <span id="mastery-meter"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="study-card" tabindex="-1" aria-labelledby="question-label">
+        <div class="card-top">
+          <div class="card-meta">
+            <span class="card-label" id="question-label">Question</span>
+            <span class="card-position" id="card-position">1 of 16</span>
+          </div>
+          <button class="try-again-btn" id="try-again-btn" type="button" title="Hide the answer and try this card again" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4.5 10.5a8 8 0 1 1 .8 5.2M4.5 5.5v5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Try again
+          </button>
+        </div>
+
+        <div id="question-view">
+          <div class="question-center">
+            <div class="q-number" id="q-number">1</div>
+            <p class="q-prompt" id="q-prompt">Recall the answer, then reveal it.</p>
+          </div>
+
+          <div class="answer-stage" id="answer-stage">
+            <div class="answer-hidden" id="answer-hidden">
+              <span class="answer-hidden-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 3l18 18M10.6 6.1c.5-.1.9-.1 1.4-.1 5.9 0 9.2 6 9.2 6a17.7 17.7 0 0 1-2.3 3.2M6.2 6.8A17 17 0 0 0 2.8 12s3.3 6 9.2 6c1.4 0 2.6-.3 3.7-.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span>Answer hidden</span>
+            </div>
+
+            <div class="answer-shown" id="answer-shown" hidden>
+              <span class="answer-caption">Correct answer</span>
+              <span class="answer-letter" id="answer-letter">C</span>
+            </div>
+          </div>
+
+          <button class="reveal-btn" id="reveal-btn" type="button" aria-expanded="false" aria-controls="answer-stage">
+            <span class="reveal-icon" aria-hidden="true">
+              <svg class="icon-eye" viewBox="0 0 24 24" fill="none">
+                <path d="M2.8 12s3.3-6.2 9.2-6.2S21.2 12 21.2 12s-3.3 6.2-9.2 6.2S2.8 12 2.8 12Z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none">
+                <path d="M3 3l18 18M10.6 6.1c.5-.1.9-.1 1.4-.1 5.9 0 9.2 6 9.2 6a17.7 17.7 0 0 1-2.3 3.2M6.2 6.8A17 17 0 0 0 2.8 12s3.3 6 9.2 6c1.4 0 2.6-.3 3.7-.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span id="reveal-label">Reveal Answer</span>
+            <kbd class="reveal-kbd">Space</kbd>
+          </button>
+
+          <div class="mark-actions" id="mark-actions" hidden>
+            <p class="mark-caption">How did that feel?</p>
+            <div class="mark-buttons">
+              <button class="mark-btn known-btn" id="known-btn" type="button" aria-pressed="false">
+                <span class="mark-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                I Knew It
+              </button>
+              <button class="mark-btn missed-btn" id="missed-btn" type="button" aria-pressed="false">
+                <span class="mark-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                I Didn't Know
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="m4.5 12.5 5 5 10-11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2>No mistakes to review</h2>
+          <p>Questions you mark <strong>“I Didn't Know”</strong> appear here, ready for another pass.</p>
+          <button class="empty-btn" id="empty-normal-btn" type="button">Browse all questions</button>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Question navigation">
+        <div class="nav-row">
+          <button class="nav-btn" id="prev-btn" type="button" title="Previous question (Left arrow or A)">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m14.5 5.5-6.5 6.5 6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Previous</span>
+            <kbd>←</kbd>
+          </button>
+
+          <button class="nav-btn random-btn" id="random-btn" type="button" title="Random question, without repeats this round (R)">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="4" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="8.2" cy="9" r="1.2" fill="currentColor"/>
+              <circle cx="15.8" cy="15" r="1.2" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+            </svg>
+            <span>Random</span>
+            <kbd>R</kbd>
+          </button>
+
+          <button class="nav-btn next-btn" id="next-btn" type="button" title="Next question (Right arrow or D)">
+            <span>Next</span>
+            <kbd>→</kbd>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9.5 5.5 6.5 6.5-6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="utility-row">
+          <div class="utility-group">
+            <button class="tool-btn" id="shuffle-btn" type="button" aria-pressed="false" title="Shuffle the question order">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h2.5c4.5 0 6.5 10 11 10H20M4 17h2.5c1.5 0 2.7-1.1 3.8-2.7M13.7 9.7C14.8 8.1 16 7 17.5 7H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="m17.5 4.5 2.5 2.5-2.5 2.5M17.5 14.5l2.5 2.5-2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span id="shuffle-label">Shuffle</span>
+            </button>
+
+            <span class="random-deck">
+              <span class="random-deck-text" id="random-deck-text">Random round · 16 left</span>
+              <button class="mini-icon-btn" id="reset-random-btn" type="button" aria-label="Reset random round" title="Reset this random round">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4.5 10.5a8 8 0 1 1 .8 5.2M4.5 5.5v5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </span>
+          </div>
+
+          <div class="utility-group utility-right">
+            <form class="jump-form" id="jump-form" novalidate>
+              <label for="jump-input">Jump to</label>
+              <span class="jump-field">
+                <span class="jump-prefix" aria-hidden="true">Q</span>
+                <input id="jump-input" type="number" min="1" inputmode="numeric" autocomplete="off" placeholder="17">
+              </span>
+              <button class="tool-btn jump-go" type="submit">Go</button>
+            </form>
+
+            <button class="tool-btn danger-hover" id="reset-section-btn" type="button" title="Reset all progress in this section">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12h9.2l.9-12M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Reset section</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <p class="shortcut-hint">
+        <span><kbd>Space</kbd> reveal / hide</span>
+        <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move</span>
+        <span><kbd>R</kbd> random</span>
+      </p>
+
+      <footer class="footer">
+        <span class="footer-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.7 4.1-1.3 7-5.3 7-9.7V6l-7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span><span id="footer-answer-count">372</span> answers · <span id="footer-section-count">5</span> sections</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Built-in banks: Module 101 (p.&nbsp;110) + Histology (p.&nbsp;44)</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Progress stays on this device</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-message"></span>
+  </div>
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+  <dialog class="dialog" id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Quick keys</p>
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      </div>
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Close keyboard shortcuts">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <p class="dialog-intro">Keep your hands on the keyboard and your eyes on the card.</p>
+    <dl class="shortcut-list">
+      <div class="shortcut-row"><dt><kbd>Space</kbd></dt><dd>Reveal or hide the current answer</dd></div>
+      <div class="shortcut-row"><dt><kbd>→</kbd><kbd>D</kbd></dt><dd>Next question</dd></div>
+      <div class="shortcut-row"><dt><kbd>←</kbd><kbd>A</kbd></dt><dd>Previous question</dd></div>
+      <div class="shortcut-row"><dt><kbd>R</kbd></dt><dd>Random question in this section</dd></div>
+    </dl>
+    <p class="dialog-note">Shortcuts are paused while you are typing in the jump field. Press <kbd>Enter</kbd> to activate a focused button. Progress and theme are saved automatically in this browser.</p>
+  </dialog>
+
+  <dialog class="dialog dialog-reset" id="reset-dialog" aria-labelledby="reset-title">
+    <div class="dialog-icon danger" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M4 7h16M9 7V4.5h6V7M6.5 7l.9 12h9.2l.9-12M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2 id="reset-title">Reset this section?</h2>
+    <p class="dialog-intro">This clears reviewed questions, known / missed marks, your saved position, and the random round for <strong id="reset-section-name">this section</strong>. It cannot be undone.</p>
+    <div class="dialog-actions">
+      <button class="dialog-btn ghost" type="button" data-close-dialog>Keep my progress</button>
+      <button class="dialog-btn danger" id="confirm-reset-btn" type="button">Reset section</button>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript">MCQ Recall needs JavaScript enabled to hide answers and save your progress.</div>
+  </noscript>
+
+  <script src="data/answers.js"></script>
+  <script src="js/custom-banks.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
